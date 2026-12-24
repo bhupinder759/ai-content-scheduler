@@ -1,0 +1,15 @@
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "27018:27017" # 27018, so it does not clash with a MongoDB already on this machine
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mongo-data:
