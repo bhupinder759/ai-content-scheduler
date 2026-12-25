@@ -31,7 +31,7 @@ export default function BusinessForm() {
         title="Save"
         loading={save.isPending}
         disabled={!complete}
-        onPress={() => save.mutate(undefined, { onSuccess: () => (router.canGoBack() ? router.back() : router.replace('/')) })}
+        onPress={() => save.mutate(undefined, { onSuccess: () => router.canGoBack() && router.back() })}
       />
     </Screen>
   );

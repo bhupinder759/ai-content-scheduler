@@ -43,7 +43,7 @@ export function Screen({ children, refreshControl }: PropsWithChildren<Pick<Scro
     <KeyboardAwareScrollView
       style={styles.fill}
       contentContainerStyle={styles.screen}
-      bottomOffset={24}
+      bottomOffset={110} // room for the rest of a tall box, or for the button below a small one
       keyboardShouldPersistTaps="handled"
       refreshControl={refreshControl}>
       {children}
