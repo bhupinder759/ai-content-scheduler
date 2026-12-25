@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { LoadProblem } from '@/components/LoadProblem';
 import { Button, Card, ErrorText, Field, Heading, Muted, Placeholder, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAction, useBusiness, useMe } from '@/lib/queries';
@@ -10,7 +11,7 @@ export default function Profile() {
   const me = useMe();
   const business = useBusiness().data;
   const { signOut } = useSession();
-  if (!me.data) return <Placeholder error={me.error} onRetry={() => me.refetch()} />;
+  if (!me.data) return me.error ? <LoadProblem error={me.error} onRetry={me.refetch} /> : <Placeholder />;
 
   return (
     <Screen>

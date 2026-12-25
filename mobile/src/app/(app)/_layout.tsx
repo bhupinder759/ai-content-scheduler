@@ -1,11 +1,18 @@
 import { Stack } from 'expo-router';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LoadProblem } from '@/components/LoadProblem';
 import { Placeholder, colors } from '@/components/ui';
 import { useBusiness } from '@/lib/queries';
 
 export default function AppLayout() {
   const business = useBusiness();
-  if (business.isPending || (business.error && !business.data)) {
-    return <Placeholder error={business.error} onRetry={() => business.refetch()} />;
+  if (business.data === undefined) {
+    return (
+      <SafeAreaView style={styles.page}>
+        {business.error ? <LoadProblem error={business.error} onRetry={business.refetch} /> : <Placeholder />}
+      </SafeAreaView>
+    );
   }
 
   // The AI needs the business profile, so a new user fills it in before anything else.
@@ -23,3 +30,7 @@ export default function AppLayout() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+});

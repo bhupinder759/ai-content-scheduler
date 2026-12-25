@@ -2,16 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, PropsWithChildren, ReactNode } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type ScrollViewProps,
   type TextInputProps,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import type { Status } from '@/lib/types';
 
 export const colors = {
@@ -35,18 +34,20 @@ export const statusColor: Record<Status, string> = {
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** A scrolling page that stays readable on tablets and in the browser. */
-export function Screen({ children, refreshControl }: PropsWithChildren<Pick<ComponentProps<typeof ScrollView>, 'refreshControl'>>) {
+/**
+ * A scrolling page that stays readable on tablets and in the browser.
+ * When the keyboard opens, it scrolls so the box being typed in stays above it.
+ */
+export function Screen({ children, refreshControl }: PropsWithChildren<Pick<ScrollViewProps, 'refreshControl'>>) {
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        style={styles.fill}
-        contentContainerStyle={styles.screen}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={refreshControl}>
-        {children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <KeyboardAwareScrollView
+      style={styles.fill}
+      contentContainerStyle={styles.screen}
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={refreshControl}>
+      {children}
+    </KeyboardAwareScrollView>
   );
 }
 

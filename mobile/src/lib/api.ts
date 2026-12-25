@@ -53,7 +53,14 @@ export async function setTokens(next: Tokens | null): Promise<void> {
 
 export const getRefreshToken = () => tokens?.refreshToken;
 
+// Loading and logging in are quick, so a silent server is noticed soon. Creating text or an image can take minutes.
+const QUICK_TIMEOUT_MS = 10_000;
+const SLOW_TIMEOUT_MS = 300_000;
+
 async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  const isQuick = method === 'GET' || path.startsWith('/auth/');
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), isQuick ? QUICK_TIMEOUT_MS : SLOW_TIMEOUT_MS);
   try {
     return await fetch(server + path, {
       method,
@@ -62,9 +69,12 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
         ...(tokens && { authorization: `Bearer ${tokens.accessToken}` }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: timeout.signal,
     });
   } catch {
     throw new ApiError(0, `Cannot reach the server at ${server}. Check your connection.`);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

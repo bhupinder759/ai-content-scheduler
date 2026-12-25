@@ -40,8 +40,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
         },
         signOut: async () => {
           const refreshToken = getRefreshToken();
-          // Log out on the phone even when the server cannot be reached.
-          await api('POST', '/auth/logout', { refreshToken }).catch(() => {});
+          // Do not wait: logging out on the phone must work even when the server cannot be reached.
+          void api('POST', '/auth/logout', { refreshToken }).catch(() => {});
           await setTokens(null);
           queries.clear();
           setState('out');
